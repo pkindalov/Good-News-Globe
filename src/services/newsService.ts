@@ -75,7 +75,12 @@ async function fetchFromNewsApi(country: string, days: number) {
     }
   }
 
-  const cutoff = Date.now() - Math.max(1, days) * 24 * 60 * 60 * 1000;
+  const date = new Date();
+  // Set the date back by 'days'
+  date.setDate(date.getDate() - Math.max(0, days));
+  // Zero out the hours/minutes/seconds to get the start of that day
+  date.setHours(0, 0, 0, 0);
+  const cutoff = date.getTime();
 
   const processedNews = raw
     .map((item: unknown) => {

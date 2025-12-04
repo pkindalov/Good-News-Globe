@@ -2,14 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
     /* -----------------------
-       Pinterest-inspired palette (H S% L%)
        - Deep Teal / Brand:     #0F7C74   -> 176 94% 27%
        - Mint / Soft:           #CFEDE6   -> 166 45% 87%
        - Warm Peach:            #F2C7A0   -> 29 76% 79%
