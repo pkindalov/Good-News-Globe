@@ -8,6 +8,7 @@ export default async function handler(req, res) {
       country = "us",
       q,
       pageSize = "100",
+      language,
       from,
       to,
     } = (req.query || {}) as Record<string, string>;
@@ -23,6 +24,7 @@ export default async function handler(req, res) {
     else url.searchParams.set("country", country);
 
     url.searchParams.set("pageSize", pageSize);
+    if (language) url.searchParams.set("language", language);
     if (from) url.searchParams.set("from", from);
     if (to) url.searchParams.set("to", to);
 

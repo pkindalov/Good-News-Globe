@@ -1,14 +1,25 @@
 import Sentiment from "sentiment";
-import { NEGATIVE_WORDS } from "@/data/words";
+import { NEGATIVE_WORDS, POSITIVE_WORDS } from "@/data/words";
 import { MOCK_ARTICLES } from "@/data/articles";
 import { NewsArticle } from "@/interfaces/news-article";
 import { NewsApiResponse } from "@/types/news-api-response";
 import { countryMap } from "@/data/countries";
 
 const sentiment = new Sentiment();
-const POS_THRESHOLD = 1; // sentiment score must be > this to be considered positive
+const POS_THRESHOLD = 2; // raised from 1 — requires a clearly positive sentiment score
 const NEWS_API_URL = "https://newsapi.org/v2/everything";
 const PROXY_URL = "/api/news";
+
+// Terms added to the NewsAPI query to pre-filter toward positive stories at the source.
+// NewsAPI applies this to title + description + content, so it significantly reduces
+// the number of war/crime/disaster articles that come back.
+const POSITIVE_SEARCH_TERMS = [
+  "achievement", "award", "innovation", "festival", "science",
+  "education", "community", "progress", "discovery", "technology",
+  "culture", "health", "music", "sports", "champion", "volunteer",
+  "charity", "celebrate", "breakthrough", "research", "hope",
+  "success", "launch", "art", "scholarship", "sustainability",
+].join(" OR ");
 
 function getKey(): string | undefined {
   return import.meta.env?.VITE_NEWSAPI_KEY;
@@ -18,8 +29,13 @@ function getKey(): string | undefined {
 const VITE_USE_SERVER_PROXY = import.meta.env?.VITE_USE_SERVER_PROXY === "true";
 
 function looksOvertlyNegative(text: string) {
-  const textLowercase = text.toLowerCase();
-  return NEGATIVE_WORDS.some((word) => textLowercase.includes(word));
+  const lower = text.toLowerCase();
+  return NEGATIVE_WORDS.some((word) => lower.includes(word));
+}
+
+function hasPositiveContext(text: string) {
+  const lower = text.toLowerCase();
+  return POSITIVE_WORDS.some((word) => lower.includes(word));
 }
 
 function countryToName(code: string) {
@@ -29,7 +45,8 @@ function countryToName(code: string) {
 async function fetchFromNewsApi(country: string, days: number) {
   const countryName = countryToName(country) || country;
   const newsApiUrl = new URL(NEWS_API_URL);
-  newsApiUrl.searchParams.set("q", `"${countryName}"`);
+  newsApiUrl.searchParams.set("q", `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`);
+  newsApiUrl.searchParams.set("language", "en");
   newsApiUrl.searchParams.set("pageSize", "100");
 
   // decide whether to call direct NewsAPI (dev) or use server proxy (/api/news)
@@ -50,7 +67,8 @@ async function fetchFromNewsApi(country: string, days: number) {
     resp = await fetch(newsApiUrl.toString());
   } else {
     const proxy = new URL(PROXY_URL, window.location.origin);
-    proxy.searchParams.set("q", `"${countryName}"`);
+    proxy.searchParams.set("q", `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`);
+    proxy.searchParams.set("language", "en");
     proxy.searchParams.set("pageSize", "100");
     resp = await fetch(proxy.toString());
   }
@@ -127,11 +145,15 @@ async function fetchFromNewsApi(country: string, days: number) {
         news !== null && new Date(news.publishedAt).getTime() >= cutoff
     );
 
-  const positivesNews = processedNews.filter(
-    (news) =>
-      (news.sentimentScore ?? 0) > POS_THRESHOLD &&
-      !looksOvertlyNegative(`${news.title} ${news.description}`)
-  );
+  const positivesNews = processedNews
+    .filter(
+      (news) =>
+        (news.sentimentScore ?? 0) > POS_THRESHOLD &&
+        !looksOvertlyNegative(`${news.title} ${news.description}`) &&
+        hasPositiveContext(`${news.title} ${news.description}`)
+    )
+    // Most positive articles first
+    .sort((a, b) => (b.sentimentScore ?? 0) - (a.sentimentScore ?? 0));
 
   return positivesNews;
 }
