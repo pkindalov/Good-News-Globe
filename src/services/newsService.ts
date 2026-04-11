@@ -118,6 +118,7 @@ async function fetchFromNewsApi(country: string, days: number) {
         source: sourceName,
         publishedAt,
         urlToImage,
+        country: countryToName(country) || country,
         sentimentScore: score,
       } as NewsArticle;
     })

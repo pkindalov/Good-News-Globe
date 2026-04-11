@@ -11,10 +11,14 @@ import { fetchNews } from "@/services/newsService";
 
 import { useToast } from "@/hooks/use-toast";
 
-import { Sparkles, Heart, Globe, RefreshCw } from "lucide-react";
+import { Sparkles, Heart, Globe } from "lucide-react";
 
 const DEFAULT_PAGE_SIZE = 9; // 3 columns x 3 rows by default
-const USER_COUNTRY_API = "https://ipapi.co/json/";
+// In dev the Vite proxy rewrites /api/geo → https://ipapi.co/json/ (no CORS).
+// In production the browser calls ipapi.co directly (CORS allowed on real domains).
+const USER_COUNTRY_API = import.meta.env.DEV
+  ? "/api/geo"
+  : "https://ipapi.co/json/";
 
 const Index: React.FC = () => {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
@@ -25,9 +29,17 @@ const Index: React.FC = () => {
 
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
     const getUserCountry = async () => {
+      // Allow overriding via VITE_DEFAULT_COUNTRY in .env.local for local dev
+      const devCountry = import.meta.env.VITE_DEFAULT_COUNTRY as string | undefined;
+      if (devCountry) {
+        setSelectedCountry(devCountry.toLowerCase());
+        return;
+      }
+
       try {
         const response = await fetch(USER_COUNTRY_API);
         const data = await response.json();
@@ -62,6 +74,7 @@ const Index: React.FC = () => {
         parseInt(selectedPeriod, 10)
       );
       setArticles(newsData);
+      setHasSearched(true);
       setCurrentPage(1); // ensure we show first page of new results
 
       if (newsData.length === 0) {
@@ -94,6 +107,7 @@ const Index: React.FC = () => {
     setSelectedPeriod("7");
     setArticles([]);
     setCurrentPage(1);
+    setHasSearched(false);
     toast({
       title: "Filters reset",
       description: "Select a country and find good news.",
@@ -216,14 +230,14 @@ const Index: React.FC = () => {
                 <button
                   onClick={() => setCurrentPage(1)}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 rounded-md bg-transparent border border-border-30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
+                  className="px-3 py-1 rounded-md bg-transparent border border-border/30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
                 >
                   First
                 </button>
                 <button
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 rounded-md bg-transparent border border-border-30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
+                  className="px-3 py-1 rounded-md bg-transparent border border-border/30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
                 >
                   Prev
                 </button>
@@ -250,14 +264,14 @@ const Index: React.FC = () => {
                     setCurrentPage(Math.min(totalPages, currentPage + 1))
                   }
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 rounded-md bg-transparent border border-border-30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
+                  className="px-3 py-1 rounded-md bg-transparent border border-border/30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
                 >
                   Next
                 </button>
                 <button
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 rounded-md bg-transparent border border-border-30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
+                  className="px-3 py-1 rounded-md bg-transparent border border-border/30 hover:bg-mint-50 disabled:opacity-50 text-sm text-primary"
                 >
                   Last
                 </button>
@@ -266,14 +280,19 @@ const Index: React.FC = () => {
           </div>
         )}
 
-        {!loading &&
-          articles.length === 0 &&
-          selectedCountry &&
-          selectedPeriod && (
-            <div className="text-center py-16 space-y-4 animate-fade-in">
-              <div className="p-4 bg-accent/50 rounded-full w-fit mx-auto">
-                <Globe className="w-8 h-8 text-accent-foreground" />
+        {!loading && articles.length === 0 && (
+          <div className="text-center py-16 space-y-4 animate-fade-in">
+            <div className="p-4 bg-accent/50 rounded-full w-fit mx-auto">
+              <Globe className="w-8 h-8 text-accent-foreground" />
+            </div>
+            {hasSearched ? (
+              <div className="space-y-2">
+                <h3 className="text-xl font-semibold">No positive news found</h3>
+                <p className="text-muted-foreground">
+                  Try adjusting your filters or selecting a different time period.
+                </p>
               </div>
+            ) : (
               <div className="space-y-2">
                 <h3 className="text-xl font-semibold">
                   Ready to discover good news?
@@ -283,8 +302,9 @@ const Index: React.FC = () => {
                   get started.
                 </p>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        )}
       </main>
 
       <footer className="bg-card/30 backdrop-blur-sm mt-16">
