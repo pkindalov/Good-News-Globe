@@ -43,9 +43,13 @@ function countryToName(code: string) {
 }
 
 async function fetchFromNewsApi(country: string, days: number) {
-  const countryName = countryToName(country) || country;
+  const isGlobal = !country || country === "global";
+  const countryName = isGlobal ? null : (countryToName(country) || country);
   const newsApiUrl = new URL(NEWS_API_URL);
-  newsApiUrl.searchParams.set("q", `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`);
+  newsApiUrl.searchParams.set("q", countryName
+    ? `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`
+    : POSITIVE_SEARCH_TERMS // global mode — no country filter
+  );
   newsApiUrl.searchParams.set("language", "en");
   newsApiUrl.searchParams.set("pageSize", "100");
 
@@ -67,7 +71,10 @@ async function fetchFromNewsApi(country: string, days: number) {
     resp = await fetch(newsApiUrl.toString());
   } else {
     const proxy = new URL(PROXY_URL, window.location.origin);
-    proxy.searchParams.set("q", `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`);
+    proxy.searchParams.set("q", countryName
+      ? `"${countryName}" AND (${POSITIVE_SEARCH_TERMS})`
+      : POSITIVE_SEARCH_TERMS // global mode — no country filter
+    );
     proxy.searchParams.set("language", "en");
     proxy.searchParams.set("pageSize", "100");
     resp = await fetch(proxy.toString());
@@ -136,7 +143,7 @@ async function fetchFromNewsApi(country: string, days: number) {
         source: sourceName,
         publishedAt,
         urlToImage,
-        country: countryToName(country) || country,
+        country: isGlobal ? undefined : (countryToName(country) || country),
         sentimentScore: score,
       } as NewsArticle;
     })
@@ -146,12 +153,16 @@ async function fetchFromNewsApi(country: string, days: number) {
     );
 
   const positivesNews = processedNews
-    .filter(
-      (news) =>
+    .filter((news) => {
+      // Sentiment is scored on title + description for a fuller picture,
+      // but word-based checks use the title only — the title is what the
+      // article is actually about; the description often adds caveats.
+      return (
         (news.sentimentScore ?? 0) > POS_THRESHOLD &&
-        !looksOvertlyNegative(`${news.title} ${news.description}`) &&
-        hasPositiveContext(`${news.title} ${news.description}`)
-    )
+        !looksOvertlyNegative(news.title) &&
+        hasPositiveContext(news.title)
+      );
+    })
     // Most positive articles first
     .sort((a, b) => (b.sentimentScore ?? 0) - (a.sentimentScore ?? 0));
 
@@ -162,7 +173,7 @@ export const fetchNews = async (
   country: string,
   days: number
 ): Promise<NewsArticle[]> => {
-  const countryLowercase = (country || "us").toLowerCase();
+  const countryLowercase = country ? country.toLowerCase() : "us";
   const key = getKey();
 
   // If no VITE key (local) AND you don't have a proxy running, return mock

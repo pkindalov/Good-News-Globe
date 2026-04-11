@@ -5,6 +5,12 @@ export const NEGATIVE_WORDS = [
   "terrorism", "hostage", "kidnap", "kidnapping", "siege", "ambush",
   "militia", "insurgent", "genocide", "massacre", "airstrike", "shelling",
 
+  // Military & weapons
+  "military", "weapon", "weapons", "armed", "ammunition", "ammo",
+  "missile", "missiles", "drone", "drones", "artillery", "troops",
+  "soldier", "soldiers", "nuclear", "munitions", "warhead", "armament",
+  "defence", "defense", "nato", "alliance", "arms",
+
   // Death & injury
   "death", "dead", "died", "die", "dying", "kill", "killed", "killing",
   "murder", "murdered", "casualty", "casualties", "fatality", "fatalities",
