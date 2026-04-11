@@ -14,11 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Heart, Globe } from "lucide-react";
 
 const DEFAULT_PAGE_SIZE = 9; // 3 columns x 3 rows by default
-// In dev the Vite proxy rewrites /api/geo → https://ipapi.co/json/ (no CORS).
-// In production the browser calls ipapi.co directly (CORS allowed on real domains).
-const USER_COUNTRY_API = import.meta.env.DEV
-  ? "/api/geo"
-  : "https://ipapi.co/json/";
+// Always calls /api/geo — in dev the Vite proxy handles it,
+// in production the Vercel serverless function (api/geo.ts) handles it.
+// The browser never talks to ipapi.co directly, so CORS is never an issue.
+const USER_COUNTRY_API = "/api/geo";
 
 const Index: React.FC = () => {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
