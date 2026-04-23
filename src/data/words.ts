@@ -40,6 +40,28 @@ export const NEGATIVE_WORDS = [
   "missing", "feared", "threat", "danger", "warning", "violence",
   "violent", "fear", "horror", "shocking", "devastating", "outrage",
   "disturbing", "controversial", "crackdown", "controversy",
+
+  // Political conflict & governance failures
+  "coup", "dictator", "dictatorship", "authoritarian", "oppression", "oppressive",
+  "suppress", "suppression", "detain", "detained", "expel", "expelled",
+  "deport", "deportation", "extremism", "extremist",
+  "resign", "resignation", "impeach", "impeachment",
+  "boycott", "embargo", "shutdown", "austerity",
+  "destabilize", "destabilisation", "destabilization",
+
+  // Electoral & voting — political wins are not good news
+  "election", "elections", "electoral", "ballot", "ballots",
+  "vote", "votes", "voter", "voters", "voted", "voting",
+  "referendum", "by-election", "runoff", "candidacy",
+];
+
+// Checked against the first ~200 chars of the description only.
+// Kept intentionally narrow so genuine recovery/achievement stories aren't blocked.
+export const DESCRIPTION_SIGNAL_WORDS = [
+  "election", "elections", "electoral", "general election", "snap election",
+  "ballot", "vote", "votes", "voter", "voters", "voting", "voted",
+  "referendum", "by-election", "runoff",
+  "coup", "extremism", "extremist", "terrorism",
 ];
 
 // Used for the in-memory positive-context check.

@@ -1,12 +1,12 @@
 import Sentiment from "sentiment";
-import { NEGATIVE_WORDS, POSITIVE_WORDS } from "@/data/words";
+import { NEGATIVE_WORDS, POSITIVE_WORDS, DESCRIPTION_SIGNAL_WORDS } from "@/data/words";
 import { MOCK_ARTICLES } from "@/data/articles";
 import { NewsArticle } from "@/interfaces/news-article";
 import { NewsApiResponse } from "@/types/news-api-response";
 import { countryMap } from "@/data/countries";
 
 const sentiment = new Sentiment();
-const POS_THRESHOLD = 2; // raised from 1 — requires a clearly positive sentiment score
+const POS_THRESHOLD = 3; // requires a clearly positive sentiment score
 const NEWS_API_URL = "https://newsapi.org/v2/everything";
 const PROXY_URL = "/api/news";
 
@@ -36,6 +36,19 @@ function looksOvertlyNegative(text: string) {
 function hasPositiveContext(text: string) {
   const lower = text.toLowerCase();
   return POSITIVE_WORDS.some((word) => lower.includes(word));
+}
+
+function descriptionSignalsNegative(description: string): boolean {
+  const lower = description.slice(0, 200).toLowerCase();
+  return DESCRIPTION_SIGNAL_WORDS.some((word) => lower.includes(word));
+}
+
+// Require the country to be a primary subject, not a passing reference.
+// Checks title first, then the opening of the description (first 300 chars).
+function isCountryRelevant(title: string, description: string, countryName: string): boolean {
+  const needle = countryName.toLowerCase();
+  if (title.toLowerCase().includes(needle)) return true;
+  return description.slice(0, 300).toLowerCase().includes(needle);
 }
 
 function countryToName(code: string) {
@@ -154,12 +167,16 @@ async function fetchFromNewsApi(country: string, days: number) {
 
   const positivesNews = processedNews
     .filter((news) => {
-      // Sentiment is scored on title + description for a fuller picture,
-      // but word-based checks use the title only — the title is what the
-      // article is actually about; the description often adds caveats.
+      // For country-specific searches, require the country to appear in the
+      // title or the opening of the description so it's a primary subject,
+      // not a passing mention buried at the end of the article.
+      if (!isGlobal && countryName && !isCountryRelevant(news.title, news.description, countryName)) {
+        return false;
+      }
       return (
         (news.sentimentScore ?? 0) > POS_THRESHOLD &&
         !looksOvertlyNegative(news.title) &&
+        !descriptionSignalsNegative(news.description) &&
         hasPositiveContext(news.title)
       );
     })
