@@ -7,6 +7,11 @@ import { countryMap } from "@/data/countries";
 
 const sentiment = new Sentiment();
 const POS_THRESHOLD = 3; // requires a clearly positive sentiment score
+
+// Pre-compile word-boundary regexes so matching is exact (not substring)
+const NEGATIVE_RE = NEGATIVE_WORDS.map((w) => new RegExp(`\\b${w}\\b`, "i"));
+const POSITIVE_RE = POSITIVE_WORDS.map((w) => new RegExp(`\\b${w}\\b`, "i"));
+const DESCRIPTION_SIGNAL_RE = DESCRIPTION_SIGNAL_WORDS.map((w) => new RegExp(`\\b${w}\\b`, "i"));
 const NEWS_API_URL = "https://newsapi.org/v2/everything";
 const PROXY_URL = "/api/news";
 
@@ -29,18 +34,16 @@ function getKey(): string | undefined {
 const VITE_USE_SERVER_PROXY = import.meta.env?.VITE_USE_SERVER_PROXY === "true";
 
 function looksOvertlyNegative(text: string) {
-  const lower = text.toLowerCase();
-  return NEGATIVE_WORDS.some((word) => lower.includes(word));
+  return NEGATIVE_RE.some((re) => re.test(text));
 }
 
 function hasPositiveContext(text: string) {
-  const lower = text.toLowerCase();
-  return POSITIVE_WORDS.some((word) => lower.includes(word));
+  return POSITIVE_RE.some((re) => re.test(text));
 }
 
 function descriptionSignalsNegative(description: string): boolean {
-  const lower = description.slice(0, 200).toLowerCase();
-  return DESCRIPTION_SIGNAL_WORDS.some((word) => lower.includes(word));
+  const excerpt = description.slice(0, 200);
+  return DESCRIPTION_SIGNAL_RE.some((re) => re.test(excerpt));
 }
 
 // Require the country to be a primary subject, not a passing reference.

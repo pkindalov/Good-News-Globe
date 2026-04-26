@@ -36,6 +36,12 @@ export const NEGATIVE_WORDS = [
   "protest", "riot", "unrest", "sanction", "lawsuit", "sued",
   "bankrupt", "layoff", "recession", "poverty", "homeless",
 
+  // Problem / difficulty framing
+  "challenge", "challenges", "challenging",
+  "hurdle", "hurdles", "obstacle", "obstacles",
+  "struggle", "struggles", "struggling",
+  "setback", "setbacks", "delay", "delays",
+
   // General negative tone
   "missing", "feared", "threat", "danger", "warning", "violence",
   "violent", "fear", "horror", "shocking", "devastating", "outrage",
@@ -69,8 +75,8 @@ export const DESCRIPTION_SIGNAL_WORDS = [
 export const POSITIVE_WORDS = [
   // Achievements & recognition
   "achievement", "award", "prize", "honor", "record", "milestone",
-  "success", "successful", "champion", "championship", "victory",
-  "win", "winning", "winner", "breakthrough", "historic",
+  "champion", "championship", "victory", "win", "winning", "winner",
+  "breakthrough", "historic",
 
   // Community & society
   "community", "volunteer", "charity", "donate", "donation", "fundraise",
@@ -79,7 +85,7 @@ export const POSITIVE_WORDS = [
 
   // Science & innovation
   "discovery", "innovation", "innovate", "research", "science",
-  "technology", "solution", "invention", "advance", "progress",
+  "solution", "invention", "advance", "progress",
 
   // Culture & arts
   "festival", "culture", "art", "music", "concert", "exhibition",
@@ -95,12 +101,7 @@ export const POSITIVE_WORDS = [
   // Health & wellness
   "health", "wellness", "cure", "treatment", "recovery", "healing",
 
-  // Economic / development
-  "growth", "opportunity", "launch", "open", "build", "expand",
-  "invest", "partnership",
-
   // General positive
   "amazing", "wonderful", "beautiful", "positive", "happy", "joy",
-  "proud", "best", "better", "improve", "improved", "improvement",
-  "transform", "inspire", "hope",
+  "proud", "inspire", "hope",
 ];
