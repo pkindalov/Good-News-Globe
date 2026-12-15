@@ -13,7 +13,7 @@ describe("NotFound", () => {
 
     expect(screen.getByText("404")).toBeInTheDocument();
     expect(screen.getByText("Oops! Page not found")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Return to Home/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Back to good news/i })).toHaveAttribute("href", "/");
   });
 
   it("logs the attempted route to the console", () => {
