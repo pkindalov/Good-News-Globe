@@ -245,8 +245,7 @@ const Index: React.FC = () => {
                   {Array.from({ length: totalPages }).map((_, i) => {
                     const page = i + 1;
                     // show a window of pages
-                    if (page < currentPage - 2 || page > currentPage + 2)
-                      return null;
+                    if (page < currentPage - 2 || page > currentPage + 2) return null;
                     return (
                       <PageButton
                         key={page}

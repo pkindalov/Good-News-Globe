@@ -14,8 +14,10 @@ export default async function handler(req, res) {
     } = (req.query || {}) as Record<string, string>;
 
     const key = process.env.NEWSAPI_KEY;
-    if (!key)
-      return res.status(500).json({ error: "Server missing NEWSAPI_KEY" });
+    if (!key) {
+      console.error("api/news: NEWSAPI_KEY is not configured");
+      return res.status(500).json({ error: "Internal server error" });
+    }
 
     const endpoint = q ? "everything" : "top-headlines";
     const url = new URL(`https://newsapi.org/v2/${endpoint}`);
@@ -39,7 +41,7 @@ export default async function handler(req, res) {
   } catch (err: unknown) {
     console.error("api/news error:", err);
     return res && res.status
-      ? res.status(500).json({ error: String(err ?? "unknown error") })
+      ? res.status(500).json({ error: "Internal server error" })
       : null;
   }
 }
