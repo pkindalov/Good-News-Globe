@@ -21,6 +21,12 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      curly: ["error", "multi-line"],
+      "nonblock-statement-body-position": ["error", "beside"],
+      "no-else-return": ["error", { allowElseIf: false }],
+      "no-lonely-if": "error",
+      "no-var": "error",
+      "no-implicit-coercion": "error",
     },
   },
 );
