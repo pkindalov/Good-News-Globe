@@ -102,7 +102,7 @@ describe("api/news handler", () => {
     expect(calledUrl).toContain("country=us");
   });
 
-  it("relays the upstream status code and body", async () => {
+  it("relays the upstream status code but hides the upstream error body", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       status: 429,
       text: async () => JSON.stringify({ error: "rate limited" }),
@@ -115,7 +115,8 @@ describe("api/news handler", () => {
     await handler(req, res);
 
     expect(res.statusCode).toBe(429);
-    expect(res.body).toBe(JSON.stringify({ error: "rate limited" }));
+    expect(res.body).toEqual({ error: "Upstream news request failed" });
+    expect(res.headers["Cache-Control"]).toBe("s-maxage=60, stale-while-revalidate=300");
   });
 
   it("returns 500 when fetch throws", async () => {

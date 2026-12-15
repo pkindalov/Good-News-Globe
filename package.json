@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm test"
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
